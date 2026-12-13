@@ -26,10 +26,28 @@ TG_CHAT = os.environ["TELEGRAM_CHAT_ID"]
 SEEN_PATH = os.path.join(ROOT, "seen.json")
 
 
+# ---------- Keamanan: key tidak pernah masuk URL, error, atau laporan ----------
+def scrub(text):
+    for k in (YT_KEY, GEMINI_KEY, TG_TOKEN):
+        if k:
+            text = text.replace(k, "***")
+    return text
+
+
+def err(e):
+    if isinstance(e, requests.HTTPError) and e.response is not None:
+        try:
+            msg = e.response.json().get("error", {}).get("message", "")
+        except ValueError:
+            msg = e.response.text[:200]
+        return scrub(f"HTTP {e.response.status_code}: {msg}")
+    return scrub(type(e).__name__)
+
+
 # ---------- YouTube ----------
 def yt(endpoint, **params):
-    params["key"] = YT_KEY
-    r = requests.get(f"{YT}/{endpoint}", params=params, timeout=30)
+    r = requests.get(f"{YT}/{endpoint}", params=params,
+                     headers={"X-Goog-Api-Key": YT_KEY}, timeout=30)
     r.raise_for_status()
     return r.json()
 
@@ -66,7 +84,7 @@ def collect():
             for vid in search_ids(kw):
                 found.setdefault(vid, kw)
         except Exception as e:
-            print(f"[search gagal] {kw}: {e}")
+            print(f"[search gagal] {kw}: {err(e)}")
     if not found:
         return []
 
@@ -135,7 +153,7 @@ def ideas(winners):
     )
     prompt = CFG["idea_prompt"].format(n=CFG["ideas_per_day"], winners=lines)
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
-    r = requests.post(url, params={"key": GEMINI_KEY},
+    r = requests.post(url, headers={"x-goog-api-key": GEMINI_KEY},
                       json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=120)
     r.raise_for_status()
     return r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
@@ -143,6 +161,7 @@ def ideas(winners):
 
 # ---------- Telegram ----------
 def telegram(text):
+    text = scrub(text)
     for i in range(0, len(text), 3900):
         requests.post(f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage",
                       data={"chat_id": TG_CHAT, "text": text[i:i + 3900],
@@ -176,14 +195,14 @@ def main():
     try:
         idea_text = ideas(winners)
     except Exception as e:
-        idea_text = f"(Gemini gagal: {e})"
+        idea_text = f"(Gemini gagal: {err(e)})"
 
     telegram(report_text)
     telegram(f"IDE VIDEO HARI INI\n\n{idea_text}")
 
     os.makedirs(os.path.join(ROOT, "reports"), exist_ok=True)
     with open(os.path.join(ROOT, "reports", f"{today}.md"), "w", encoding="utf-8") as f:
-        f.write(report_text + "\n\n---\n\n" + idea_text + "\n")
+        f.write(scrub(report_text + "\n\n---\n\n" + idea_text + "\n"))
 
     for w in winners:
         seen[w["id"]] = NOW.date().isoformat()
