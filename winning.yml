@@ -1,0 +1,37 @@
+name: Winning Content Finder
+
+on:
+  schedule:
+    - cron: "17 21 * * *"   # 04:17 WIB setiap hari
+  workflow_dispatch:         # tombol "Run workflow" untuk tes manual
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install requests
+
+      - name: Cari winning content
+        env:
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python winning_finder.py
+
+      - name: Simpan riwayat dan laporan
+        run: |
+          git config user.name "winning-bot"
+          git config user.email "winning-bot@users.noreply.github.com"
+          git add seen.json reports
+          git diff --cached --quiet || git commit -m "Laporan $(date -u +%F)"
+          git push

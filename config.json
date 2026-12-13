@@ -1,0 +1,22 @@
+{
+  "keywords": [
+    "relatable animation",
+    "types of people animation",
+    "expectation vs reality animation",
+    "funny cartoon shorts",
+    "relatable cartoon",
+    "caricature animation",
+    "when you animation",
+    "everyday life cartoon"
+  ],
+  "region": "",
+  "language": "en",
+  "published_within_days": 7,
+  "max_duration_sec": 180,
+  "min_views": 50000,
+  "min_subs_floor": 1000,
+  "top_n": 10,
+  "repeat_after_days": 30,
+  "ideas_per_day": 5,
+  "idea_prompt": "Kamu adalah perencana konten untuk channel YouTube Shorts baru berisi animasi karikatur orang biasa (karakter original: kepala besar, ekspresi lebay, situasi sehari-hari yang relatable). Penonton global, bahasa Inggris.\n\nBerikut Shorts yang sedang menang minggu ini (skor = views dibagi subscriber channel):\n{winners}\n\nTugas:\n1. Dalam 2-3 kalimat, jelaskan pola yang membuat video-video ini menang (topik, emosi, format).\n2. Buat {n} ide video karikatur ORIGINAL yang meniru polanya, bukan menyalin isinya. Jangan pakai tokoh nyata, merek, atau karakter milik pihak lain.\n\nUntuk setiap ide tulis:\n- Judul (bahasa Inggris, maksimal 60 karakter)\n- Hook 3 detik pertama\n- Alur singkat 3-4 adegan\n- Video menang mana yang jadi acuan\n\nTulis penjelasan dalam Bahasa Indonesia. Teks biasa, tanpa markdown."
+}
