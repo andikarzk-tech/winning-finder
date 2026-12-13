@@ -20,7 +20,7 @@ with open(os.path.join(ROOT, "config.json"), encoding="utf-8") as f:
 
 YT_KEY = os.environ["YT_API_KEY"]
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "")
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
 TG_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
 TG_CHAT = os.environ["TELEGRAM_CHAT_ID"]
 SEEN_PATH = os.path.join(ROOT, "seen.json")
