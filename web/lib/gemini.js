@@ -17,7 +17,7 @@ async function gemini(parts) {
       const t = (await r.json()).candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
       try { return JSON.parse(t); } catch { if (i < 1) continue; throw new Salah(502, "Jawaban AI terpotong. Coba sekali lagi."); }
     }
-    if ([403, 404, 429, 503].includes(r.status) && m < MODEL.length - 1) { m++; continue; }
+    if ([403, 404, 429, 503].includes(r.status) && m < MODEL.length - 1) { console.error("model", MODEL[m], "ditolak", r.status); m++; continue; }
     if ([500, 503].includes(r.status) && i < 2) { await new Promise(s => setTimeout(s, 2500 * (i + 1))); continue; }
     if (r.status === 429) throw new Salah(429, "Jatah Gemini sedang habis. Tunggu sebentar, atau pakai tombol Salin perintah.");
     console.error("gemini", r.status, (await r.text()).slice(0, 300));
@@ -64,7 +64,7 @@ export async function buatNaskah(b) {
   const adegan = (Array.isArray(out?.adegan) ? out.adegan : []).slice(0, 30).map(x => {
     const narasi = str(x?.narasi, 1500), lama = Math.max(2, lamaBaca(narasi, opsi.bahasa)), mulai = t;
     t += lama;
-    return { mulai, selesai: t, narasi, visual: str(x?.visual, 600), teks: str(x?.teks, 80), prompt: str(str(x?.prompt, 900).replaceAll("[TOKOH]", tokoh || "the main character"), 1400) };
+    return { mulai, selesai: t, narasi, visual: str(x?.visual, 600).replaceAll("[TOKOH]", "tokoh utama").replace(/^./, c => c.toUpperCase()), teks: str(x?.teks, 80), prompt: str(str(x?.prompt, 900).replaceAll("[TOKOH]", tokoh || "the main character"), 1400) };
   }).filter(x => x.narasi || x.visual);
   if (!adegan.length) throw new Salah(502, "AI tidak memberi naskah. Coba sekali lagi.");
   const daftar = (x, n, k) => (Array.isArray(x) ? x : []).slice(0, n).map(y => str(y, k)).filter(Boolean);

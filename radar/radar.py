@@ -307,6 +307,8 @@ def build(db):
 def render(db, vids, tops):
     with open(os.path.join(HERE, "template.html"), encoding="utf-8") as f:
         tpl = f.read()
+    with open(os.path.join(HERE, "..", "web", "lib", "naskah.js"), encoding="utf-8") as f:
+        tpl = tpl.replace("/*NASKAH*/", re.sub(r"(?m)^export ", "", f.read()))
     slim = [{k: round(x, 2) if isinstance(x, float) else x for k, x in r.items()} for r in vids]
     tops = [{k: round(x, 2) if isinstance(x, float) else x for k, x in r.items()} for r in tops]
     payload = json.dumps(dict(at=int(NOW.timestamp()), videos=slim, topics=tops), ensure_ascii=False, separators=(",", ":"))

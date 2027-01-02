@@ -40,10 +40,10 @@ const aturanScript = o => `ATURAN SCRIPT
 - Kalimat pertama langsung ke inti: tanpa salam, tanpa "tahukah kamu", tanpa memperkenalkan channel.
 - Tiap adegan membuat penonton ingin tahu adegan berikutnya. Jawaban atau kejutan utama ditahan sampai mendekati akhir.
 - Visual harus PERSIS menampilkan yang sedang diucapkan: benda atau tokoh yang disebut bergerak, itulah yang bergerak di layar.
-- Narasi enak diucapkan: kalimat pendek, kata sehari-hari, angka ditulis sebagai kata. Tanpa emoji dan tanpa petunjuk dalam kurung.${o.gaya === "dialog" ? '\n- Tulis narasi sebagai dialog dengan nama tokoh di depan, misalnya "Budi: ...".' : ""}
+- Narasi enak diucapkan: kalimat pendek, kata sehari-hari, angka ditulis sebagai kata. Tanpa emoji dan tanpa petunjuk dalam kurung. Pakai tanda baca lengkap supaya jeda bacanya jelas.${o.gaya === "dialog" ? '\n- Tulis narasi sebagai dialog dengan nama tokoh di depan, misalnya "Budi: ...".' : ""}
 - Prompt video AI: sebut subjek, aksi, latar, sudut kamera, dan gaya visual. Kalau tokoh utama muncul, tulis [TOKOH] sebagai pengganti cirinya, jangan tulis "the same". Jangan minta teks di dalam gambar.
 - Penutup menyambung ke kalimat pertama supaya enak diputar ulang, atau mengajak berkomentar lewat satu pertanyaan spesifik. Jangan mengemis like atau subscribe.
-- "cek": semua fakta, angka, atau klaim di narasi yang belum pasti. Kosongkan kalau murni fiksi.`;
+- "cek": 2-6 klaim terpenting di narasi (fakta, angka, sebab-akibat, tips) yang wajib dicek manusia sebelum tayang. Kosong hanya kalau ceritanya murni fiksi.`;
 
 export const promptIde = (r, o, menonton) => `Kamu perencana konten YouTube. ${menonton ? "Tonton video yang dilampirkan, lalu bedah kenapa berhasil." : "Kamu TIDAK bisa menonton videonya. Bedah hanya dari judul dan datanya, dan jangan mengaku tahu isi videonya."}
 
