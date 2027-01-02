@@ -2,6 +2,8 @@ name: Uji naskah otomatis
 on:
   push:
     branches: [radar-affiliate]
+permissions:
+  contents: write
 jobs:
   uji:
     runs-on: ubuntu-latest
@@ -20,5 +22,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: x
           TELEGRAM_CHAT_ID: x
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      - uses: actions/upload-artifact@v4
-        with: {name: data, path: radar/data.json}
+      - run: |
+          mkdir /tmp/d && cp radar/data.json /tmp/d/ && cd /tmp/d && git init -q -b radar-data && git add .
+          git -c user.name=winning-bot -c user.email=winning-bot@users.noreply.github.com commit -qm "Radar: naskah pertama"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" radar-data
