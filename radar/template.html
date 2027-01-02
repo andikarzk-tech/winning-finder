@@ -100,14 +100,14 @@ const R={
 p:(p,m,so)=>`<div class="item">${head(`<span class="name">${esc(p.name)}</span>`,p,so)}${track(p[so],m)}<div class="meta">${TAG[p.tag]||""}${esc(p.niche)}<br>${p.cr} kreator, ${p.n} video, total ${fmt(p.views)} views${p.up?`, <span class="up">▲ ${p.up} naik</span>`:""}</div>${more(p.ids)}</div>`,
 v:v=>`<div class="item">${vid(v)}</div>`,
 k:(k,m,so)=>`<div class="item">${head(`<a class="name" style="color:inherit" target="_blank" rel="noopener" href="https://www.youtube.com/channel/${encodeURIComponent(k.cid)}">${esc(k.ch)}</a>`,k,so)}${track(k[so],m)}<div class="meta">${subs(k.subs)}, ${k.ids.length} video terpantau<br>${esc([...k.ni].join(", "))}</div>${more(k.ids)}</div>`};
-const OPT={p:[["","Semua topik"],["peluang","Peluang"],["ramai","Ramai"],["up","Ada yang naik"]],v:[["","Semua status"],["naik","Naik"],["stabil","Stabil"],["turun","Turun"],["baru","Baru tercatat"],["kecil","Channel kecil tembus"]],k:[["","Semua ukuran"],["s","Di bawah 10 rb subscriber"],["b","10 rb ke atas"]]};
+const OPT={p:[["","Minimal 2 video"],["all","Semua topik"],["peluang","Peluang"],["ramai","Ramai"],["up","Ada yang naik"]],v:[["","Semua status"],["naik","Naik"],["stabil","Stabil"],["turun","Turun"],["baru","Baru tercatat"],["kecil","Channel kecil tembus"]],k:[["","Semua ukuran"],["s","Di bawah 10 rb subscriber"],["b","10 rb ke atas"]]};
 const opts=()=>$("#st").innerHTML=OPT[tab].map(o=>`<option value="${o[0]}">${o[1]}</option>`).join("");
 function draw(){
 const q=$("#q").value.trim().toLowerCase(),c=$("#ni").value,s=$("#st").value,l=$("#la").value,fo=$("#fo").value,so=$("#so").value;
 const hit=(...a)=>!q||a.join(" ").toLowerCase().includes(q),fm=v=>!fo||(fo=="s")==isS(v),on=[s,l,fo].filter(Boolean).length;
 $("#on").textContent=on?` (${on} aktif)`:"";
 const F={
-p:r=>(!c||r.niche==c)&&(!l||r.lang==l)&&(!s||(s=="up"?r.up>0:r.tag==s))&&r.ids.some(i=>fm(byId[i]))&&hit(r.name,...r.ids.map(i=>byId[i].t)),
+p:r=>(!c||r.niche==c)&&(!l||r.lang==l)&&(s==""?q||r.n>1:s=="all"||(s=="up"?r.up>0:r.tag==s))&&r.ids.some(i=>fm(byId[i]))&&hit(r.name,...r.ids.map(i=>byId[i].t)),
 v:r=>(!c||r.niche==c)&&(!l||r.lang==l)&&fm(r)&&(!s||(s=="kecil"?r.subs!=null&&r.subs<1e4&&r.views>=1e4:r.status==s))&&hit(r.t,r.ch,r.topik),
 k:r=>(!c||r.ni.has(c))&&(!l||r.la.has(l))&&r.ids.some(i=>fm(byId[i]))&&(!s||(r.subs!=null&&(s=="s")==(r.subs<1e4)))&&hit(r.ch)};
 const rows={p:D.topics,v:D.videos,k:kre}[tab].filter(F[tab]).sort((a,b)=>(b[so]||0)-(a[so]||0)),m=Math.max(1,...rows.map(r=>r[so]||0));

@@ -36,6 +36,7 @@ MARKETS = {
 LINK = r"shopee\.co\.id|shp\.ee|tokopedia\.(?:com|link)|tokopedia\.link|lazada\.co\.id|blibli\.com|zalora\.co\.id|lynk\.id|linktr\.ee|heylink\.me"
 FREE = "Pencarian Saya"
 EN_WORDS = set("the a an of to in on for and is are was were you your my how why what when this that with from it he she they can".split())
+HINGLISH = set("ka ki ke hai aur mein se kya kaise nahi ho ye yeh ko jab ban tum tu bhi wala saal mahine ghante paani jaye jayoge gaya raha".split())
 SELL = r"\bracun|\bspill|link (?:di|ada di) (?:bio|deskripsi|komentar)|\baffiliate|\bhaul\b|\breview\b|\brekomendasi|keranjang|checkout|\bco sekarang"
 ID_WORDS = set("yang dan ini itu di ke dari untuk buat dengan gak nggak ga bisa banget murah bagus cuma aja juga kamu aku "
                "wajib punya harga ribu beli barang rumah dapur baju sepatu tas lucu cocok lagi beneran kalian kalau kalo biar udah sudah tidak ada mana terbaik wangi sebanyak saya gue "
@@ -59,10 +60,16 @@ def is_indonesian(sn):
     return hits >= 2 or (hits >= 1 and (lang.startswith("id") or ".co.id" in t or extra >= 1))
 
 
+def hinglish(title):
+    return len(HINGLISH & set(re.findall(r"[a-z]+", title.lower()))) >= 2
+
+
 def is_english(sn):
     lang = (sn.get("defaultAudioLanguage") or sn.get("defaultLanguage") or "").lower()
     letters = [c for c in sn.get("title", "") if c.isalpha()]
     if not letters or sum(c.isascii() for c in letters) / len(letters) < 0.9:
+        return False
+    if hinglish(sn["title"]):
         return False
     if lang and not lang.startswith(("zxx", "und")):
         return lang.startswith("en")
@@ -88,6 +95,7 @@ def load():
                 v["topik"] = v.pop("prod")
         for k in ("cat", "m", "link"):
             v.pop(k, None)
+    db["videos"] = {k: v for k, v in db["videos"].items() if v["lang"] != "en" or not hinglish(v["t"])}
     return db
 
 
@@ -347,8 +355,11 @@ def main():
     vids, tops = build(db)
     db["runs"].append(dict(at=int(NOW.timestamp()), found=len(found), search_failed=failed, videos=len(vids), topics=len(tops)))
     print(f"cari {len(jobs)} (gagal {failed}) | ditemukan {len(found)} | dibuang {drop} | dipantau {len(vids)} | topik {len(tops)} | dibaca Gemini {done}/{todo}")
-    if failed == len(jobs):
-        raise SystemExit("Semua pencarian gagal, data lama dibiarkan.")
+    fresh = any(v["snaps"][-1][0] == int(NOW.timestamp()) for v in db["videos"].values())
+    if not fresh:
+        raise SystemExit("YouTube tidak bisa dibaca sama sekali, data lama dibiarkan.")
+    if failed == len(jobs) and jobs[0][0] != FREE:
+        db["n"] -= 1   # jatah pencarian habis: views tetap dicatat, kata kunci ini diulang di run berikutnya
     save(db)
     render(db, vids, tops)
     if os.environ.get("RADAR_TELEGRAM", "1") == "1":
