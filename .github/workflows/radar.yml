@@ -1,0 +1,43 @@
+name: Radar Affiliate YouTube
+
+on:
+  schedule:
+    - cron: "41 22 * * *"   # 05:41 WIB
+    - cron: "41 10 * * *"   # 17:41 WIB
+  workflow_dispatch:
+  push:
+    branches: [radar-affiliate]   # uji coba, tanpa kirim Telegram
+
+permissions:
+  contents: write
+
+concurrency:
+  group: radar
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Jalankan radar
+        env:
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RADAR_TELEGRAM: ${{ github.event_name == 'push' && '0' || '1' }}
+        run: python radar/radar.py
+      - name: Simpan data
+        run: |
+          git config user.name "winning-bot"
+          git config user.email "winning-bot@users.noreply.github.com"
+          git add radar/data.json radar/radar.html
+          git diff --cached --quiet || git commit -m "Radar $(date -u +%FT%H:%M)"
+          git pull --rebase
+          git push

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Radar Affiliate YouTube</title>
+<style>
+:root{--page:#f9f9f9;--card:#fff;--ink:#191919;--ink2:#666;--line:#e7e7e7;--bar:#257de0;--up:#006c10;--down:#dc3c3d;--chip:#efefef}
+@media(prefers-color-scheme:dark){:root{--page:#0b0b0b;--card:#191919;--ink:#efefef;--ink2:#9c9c9c;--line:#303030;--bar:#338ced;--up:#53c556;--down:#eb6263;--chip:#262626}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px 16px 48px}
+h1{font-size:22px;line-height:1.2;margin:0 0 4px}
+.sub{color:var(--ink2);font-size:14px;margin:0}
+.note{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;font-size:14px;margin:12px 0 0}
+.tabs{display:flex;gap:20px;border-bottom:1px solid var(--line);margin:16px 0 12px}
+.tabs button{all:unset;cursor:pointer;padding:10px 0;color:var(--ink2);font-weight:600;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--bar)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--bar);outline-offset:2px}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.filters input{grid-column:1/-1}
+input,select{width:100%;min-width:0;height:44px;padding:0 12px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px}
+@media(min-width:620px){.filters{grid-template-columns:2fr 1fr 1fr}.filters input{grid-column:auto}}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;padding:12px 14px}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.name{font-weight:650;overflow-wrap:anywhere}
+.num{font-weight:650;white-space:nowrap;font-variant-numeric:tabular-nums}
+.num small{font-weight:400;color:var(--ink2)}
+.track{height:6px;margin:8px 0}
+.track i{display:block;height:6px;min-width:2px;background:var(--bar);border-radius:0 4px 4px 0}
+.meta{color:var(--ink2);font-size:14px}
+.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:6px;padding:1px 7px;background:var(--chip);color:var(--ink);margin-right:6px}
+.up{color:var(--up);font-weight:600}.down{color:var(--down);font-weight:600}
+details{margin-top:6px}summary{cursor:pointer;padding:8px 0;font-size:14px;font-weight:600}
+.v{display:flex;gap:12px;color:inherit;text-decoration:none}
+.v+.v{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.v img{width:60px;height:80px;object-fit:cover;border-radius:8px;background:var(--chip);flex:none}
+.v div{min-width:0}.v b{font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.more{width:100%;height:46px;font:inherit;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.empty{padding:32px 0;text-align:center;color:var(--ink2)}
+footer{margin-top:28px;color:var(--ink2);font-size:14px}footer h2{font-size:16px;color:var(--ink);margin:0 0 6px}footer p{margin:0 0 8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Radar Affiliate YouTube</h1>
+<p class="sub" id="sub"></p>
+<p class="note" id="note" hidden></p>
+<div class="tabs" role="tablist">
+<button role="tab" data-tab="p" aria-selected="true">Produk</button>
+<button role="tab" data-tab="v" aria-selected="false">Video</button>
+<button role="tab" data-tab="k" aria-selected="false">Kreator</button>
+</div>
+<div class="filters">
+<input id="q" type="search" placeholder="Cari produk, judul, atau kreator" aria-label="Cari">
+<select id="cat" aria-label="Kategori"></select>
+<select id="st" aria-label="Status"></select>
+</div>
+<div id="list"></div>
+<footer>
+<h2>Cara membaca</h2>
+<p><b>Views/jam</b> adalah kecepatan terbaru, dihitung dari selisih dua pencatatan. Video yang baru sekali tercatat memakai rata-rata sejak tayang.</p>
+<p><b>Peluang</b>: views/jam di atas rata-rata tengah, kreatornya paling banyak 4, dan minimal satu channel di bawah 10 ribu subscriber sudah menembus 10 ribu views.</p>
+<p><b>Ramai</b>: sudah digarap 6 kreator atau lebih.</p>
+<p><b>Naik / turun</b>: kecepatan terbaru dibanding rata-rata sebelumnya (naik 20% ke atas, turun 40% ke atas).</p>
+<p>Radar ini mengukur perhatian penonton, bukan penjualan. YouTube tidak membuka data transaksi. Nama produk dibaca AI dari judul dan deskripsi, jadi bisa keliru.</p>
+</footer>
+</main>
+<script>
+const D=/*DATA*/null;
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const f1=(n,d)=>n.toLocaleString("id-ID",{maximumFractionDigits:d});
+const fmt=n=>n>=1e6?f1(n/1e6,1)+" jt":n>=1e4?f1(n/1e3,0)+" rb":n>=1e3?f1(n/1e3,1)+" rb":f1(n,0);
+const age=p=>{const h=(D.at-p)/3600;return h<48?Math.max(1,Math.round(h))+" jam lalu":Math.round(h/24)+" hari lalu"};
+const byId=Object.fromEntries(D.videos.map(v=>[v.id,v]));
+const ST={naik:'<span class="up">▲ naik</span>',turun:'<span class="down">▼ turun</span>',stabil:"stabil",baru:"baru tercatat"};
+const TAG={peluang:'<span class="tag">Peluang</span>',ramai:'<span class="tag">Ramai</span>'};
+const subs=s=>s==null?"subscriber disembunyikan":fmt(s)+" subscriber";
+const kre=Object.values(D.videos.reduce((a,v)=>{const k=a[v.cid]??={cid:v.cid,ch:v.ch,subs:v.subs,vph:0,views:0,ids:[],cats:new Set};k.vph+=v.vph;k.views+=v.views;k.ids.push(v.id);k.cats.add(v.cat);return a},{})).sort((a,b)=>b.vph-a.vph);
+let tab="p",lim=30;
+$("#sub").textContent=`${D.videos.length} video, ${D.products.length} produk, ${kre.length} kreator. Diperbarui ${new Date(D.at*1000).toLocaleString("id-ID",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",timeZone:"Asia/Jakarta"})} WIB`;
+if(D.snaps<2){$("#note").hidden=false;$("#note").textContent="Ini pencatatan pertama. Tanda naik atau turun baru muncul setelah pencatatan kedua."}
+$("#cat").innerHTML='<option value="">Semua kategori</option>'+[...new Set(D.videos.map(v=>v.cat))].sort().map(c=>`<option>${esc(c)}</option>`).join("");
+const vid=v=>`<a class="v" href="https://www.youtube.com/shorts/${encodeURIComponent(v.id)}" target="_blank" rel="noopener"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/hqdefault.jpg"><div><b>${esc(v.t)}</b><span class="meta">${esc(v.ch)}, ${subs(v.subs)}<br>${fmt(v.vph)} views/jam, total ${fmt(v.views)}, ${ST[v.status]}<br>${age(v.pub)}, ${v.sec} detik${v.m.length?", "+esc(v.m.join(" + ")):""}</span></div></a>`;
+const track=(n,m)=>`<div class="track"><i style="width:${Math.max(.5,n/m*100)}%"></i></div>`;
+const R={
+p:(p,m)=>`<div class="item"><div class="top"><span class="name">${esc(p.name)}</span><span class="num">${fmt(p.vph)} <small>views/jam</small></span></div>${track(p.vph,m)}<div class="meta">${TAG[p.tag]||""}${esc(p.cat)}, ${p.cr} kreator, ${p.n} video, total ${fmt(p.views)} views${p.up?`, <span class="up">▲ ${p.up} video naik</span>`:""}</div><details><summary>Lihat video teratas</summary>${p.ids.map(i=>vid(byId[i])).join("")}</details></div>`,
+v:v=>`<div class="item">${vid(v)}</div>`,
+k:(k,m)=>`<div class="item"><div class="top"><a class="name" style="color:inherit" target="_blank" rel="noopener" href="https://www.youtube.com/channel/${encodeURIComponent(k.cid)}">${esc(k.ch)}</a><span class="num">${fmt(k.vph)} <small>views/jam</small></span></div>${track(k.vph,m)}<div class="meta">${subs(k.subs)}, ${k.ids.length} video affiliate, ${esc([...k.cats].join(", "))}</div><details><summary>Lihat video teratas</summary>${k.ids.slice(0,5).map(i=>vid(byId[i])).join("")}</details></div>`};
+const OPT={p:[["","Semua produk"],["peluang","Peluang"],["ramai","Ramai"],["up","Ada yang naik"]],v:[["","Semua status"],["naik","Naik"],["stabil","Stabil"],["turun","Turun"],["baru","Baru tercatat"]],k:[["","Semua ukuran"],["s","Di bawah 10 rb subscriber"],["b","10 rb ke atas"]]};
+function opts(){$("#st").innerHTML=OPT[tab].map(o=>`<option value="${o[0]}">${o[1]}</option>`).join("")}
+function draw(){
+const q=$("#q").value.trim().toLowerCase(),c=$("#cat").value,s=$("#st").value,hit=(...a)=>!q||a.join(" ").toLowerCase().includes(q);
+const all={p:D.products,v:D.videos,k:kre}[tab];
+const rows=all.filter(r=>tab=="p"?(!c||r.cat==c)&&(!s||(s=="up"?r.up>0:r.tag==s))&&hit(r.name,...r.ids.map(i=>byId[i].t)):tab=="v"?(!c||r.cat==c)&&(!s||r.status==s)&&hit(r.t,r.ch,r.prod):(!c||r.cats.has(c))&&(!s||(r.subs!=null&&(s=="s")==(r.subs<1e4)))&&hit(r.ch));
+const m=Math.max(1,...rows.map(r=>r.vph));
+$("#list").innerHTML=rows.slice(0,lim).map(r=>R[tab](r,m)).join("")+(rows.length>lim?`<button class="more">Tampilkan lagi (${rows.length-lim} tersisa)</button>`:"")||'<p class="empty">Tidak ada yang cocok. Coba longgarkan filternya.</p>';
+const b=$(".more");if(b)b.onclick=()=>{lim+=30;draw()}}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;lim=30;document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x==b));opts();draw()});
+["#q","#cat","#st"].forEach(s=>$(s).addEventListener("input",()=>{lim=30;draw()}));
+opts();draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "keywords": [
+    "racun shopee", "shopee haul", "rekomendasi barang shopee", "barang unik shopee",
+    "review produk shopee", "racun shopee dapur", "alat dapur unik", "perabotan rumah murah",
+    "dekorasi kamar shopee", "gadget murah shopee", "hp murah review", "tws murah",
+    "skincare viral review", "makeup murah viral", "parfum viral", "racun shopee baju",
+    "outfit wanita shopee", "outfit pria murah", "sepatu murah shopee", "tas viral shopee",
+    "perlengkapan bayi shopee", "mainan anak viral", "aksesoris motor murah", "snack viral shopee"
+  ],
+  "region": "ID",
+  "language": "id",
+  "published_within_days": 14,
+  "max_duration_sec": 180,
+  "min_views": 3000,
+  "min_subs_floor": 1000,
+  "keep_days": 28,
+  "enrich_per_run": 160,
+  "enrich_batch": 40,
+  "telegram_top": 5,
+  "categories": ["Dapur", "Rumah", "Gadget", "Kecantikan", "Fashion", "Ibu & Anak", "Otomotif", "Makanan", "Kesehatan", "Hobi", "Lainnya"]
+}
