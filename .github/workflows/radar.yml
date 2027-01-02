@@ -13,6 +13,10 @@ on:
         description: "Bahasa untuk topik bebas"
         type: choice
         options: [id, en]
+      naskah_telegram:
+        description: "Kirim naskah otomatis ke Telegram"
+        type: choice
+        options: [ikut config, ya, tidak]
 
 permissions:
   contents: write
@@ -30,6 +34,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - run: pip install requests
       - name: Ambil data sebelumnya
         run: |
@@ -45,6 +52,7 @@ jobs:
           RADAR_TELEGRAM: '1'
           RADAR_TOPIK: ${{ inputs.topik }}
           RADAR_BAHASA: ${{ inputs.bahasa }}
+          RADAR_NASKAH_TG: ${{ inputs.naskah_telegram }}
         run: python radar/radar.py
       # Data disimpan di cabang radar-data yang selalu berisi 1 commit saja:
       # repo tidak membengkak dan angka lama tidak menumpuk di riwayat.

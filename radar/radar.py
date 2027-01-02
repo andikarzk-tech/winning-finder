@@ -9,6 +9,7 @@ import datetime as dt
 import json
 import os
 import re
+import subprocess
 import sys
 import time
 
@@ -304,6 +305,51 @@ def build(db):
     return vids, tops
 
 
+# ---------- Naskah otomatis ----------
+GAYA = {"Affiliate & Belanja": "jualan", "Kuliner": "tutorial", "Komedi": "dialog", "Funny Animation": "dialog"}
+
+
+def write_scripts(db, vids):
+    """Pilih video channel kecil yang tembus, lalu terbitkan tema + naskah untuk tiap video.
+    Niche bergiliran: yang paling lama tidak dapat naskah didahulukan."""
+    c, old = CFG["naskah_otomatis"], db.setdefault("naskah", [])
+    db["naskah"] = old = [n for n in old if n["at"] > NOW.timestamp() - CFG["keep_days"] * 86400][:60]
+    if not c["jumlah"] or not wf.GEMINI_KEY or os.environ.get("RADAR_TOPIK", "").strip():
+        return []
+    used, last = {n["ref"]["id"] for n in old}, {}
+    for n in old:
+        last[n["ref"]["niche"]] = max(last.get(n["ref"]["niche"], 0), n["at"])
+    pool = [r for r in vids if small_win(r) and r["id"] not in used and r["niche"] != FREE and (not c["niche"] or r["niche"] in c["niche"])]
+    picks = one_per_niche(sorted(pool, key=lambda r: -r["x"]), 99)
+    picks.sort(key=lambda r: (last.get(r["niche"], 0), -r["x"]))
+    jobs = [dict(ref=dict(id=r["id"], judul=r["t"], niche=r["niche"], topik=r["topik"], detik=r["sec"], views=r["views"], subs=r["subs"], lain=[]),
+                 opsi=dict(format="s30" if r["sec"] <= 35 else "s60" if r["sec"] <= 180 else "pj", bahasa=r["lang"],
+                           gaya=GAYA.get(r["niche"], "narator"), catatan="")) for r in picks[:c["jumlah"]]]
+    if not jobs:
+        return []
+    try:
+        p = subprocess.run(["node", os.path.join(HERE, "naskah_otomatis.mjs")], input=json.dumps(jobs), capture_output=True, text=True, timeout=600)
+        if p.stderr:
+            print(wf.scrub(p.stderr[-600:]).strip())
+        new = json.loads(p.stdout)
+    except Exception as e:
+        print(f"[naskah otomatis gagal] {type(e).__name__}")
+        return []
+    for n in new:
+        n["at"] = int(NOW.timestamp())
+    db["naskah"] = new + old
+    return new
+
+
+def script_text(n):
+    h, jam = n["naskah"], lambda s: f"{s // 60}:{s % 60:02d}"
+    return "\n\n".join(
+        [f"NASKAH: {n['ide']['ide'][n['n']]['judul']}\n{n['ref']['niche']} | {jam(h['detik'])} | acuan https://youtu.be/{n['ref']['id']}"]
+        + [a["narasi"] for a in h["adegan"]] + ["SCRIPT"]
+        + [f"{i}. {jam(a['mulai'])}-{jam(a['selesai'])}\nVisual: {a['visual']}\nTeks: {a['teks'] or '-'}\nPrompt: {a['prompt']}" for i, a in enumerate(h["adegan"], 1)]
+        + [h["caption"] + "\n" + " ".join(h["tagar"])] + (["CEK DULU:\n- " + "\n- ".join(h["cek"])] if h["cek"] else []))
+
+
 def render(db, vids, tops):
     with open(os.path.join(HERE, "template.html"), encoding="utf-8") as f:
         tpl = f.read()
@@ -311,7 +357,7 @@ def render(db, vids, tops):
         tpl = tpl.replace("/*NASKAH*/", re.sub(r"(?m)^export ", "", f.read()))
     slim = [{k: round(x, 2) if isinstance(x, float) else x for k, x in r.items()} for r in vids]
     tops = [{k: round(x, 2) if isinstance(x, float) else x for k, x in r.items()} for r in tops]
-    payload = json.dumps(dict(at=int(NOW.timestamp()), videos=slim, topics=tops), ensure_ascii=False, separators=(",", ":"))
+    payload = json.dumps(dict(at=int(NOW.timestamp()), videos=slim, topics=tops, naskah=db.get("naskah", [])), ensure_ascii=False, separators=(",", ":"))
     payload = payload.replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
     with open(OUT, "w", encoding="utf-8") as f:
         f.write(wf.scrub(tpl.replace("/*DATA*/null", payload)))
@@ -362,11 +408,17 @@ def main():
         raise SystemExit("YouTube tidak bisa dibaca sama sekali, data lama dibiarkan.")
     if failed == len(jobs) and jobs[0][0] != FREE:
         db["n"] -= 1   # jatah pencarian habis: views tetap dicatat, kata kunci ini diulang di run berikutnya
+    new = write_scripts(db, vids)
+    print(f"naskah terbit {len(new)}")
     save(db)
     render(db, vids, tops)
     if os.environ.get("RADAR_TELEGRAM", "1") == "1":
         try:
             notify(vids, tops)
+            kirim = os.environ.get("RADAR_NASKAH_TG", "")
+            if kirim == "ya" or (kirim != "tidak" and CFG["naskah_otomatis"]["telegram"]):
+                for n in new:
+                    wf.telegram(script_text(n))
         except Exception as e:
             print(f"[Telegram gagal] {wf.err(e)}")
 

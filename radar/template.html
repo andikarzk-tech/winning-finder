@@ -34,7 +34,7 @@ h1 span{color:var(--ice)}
 .key i.h{background:var(--hot)}
 @media(min-width:700px){.scope{max-width:340px}.hero{grid-template-columns:340px 1fr;gap:28px;align-items:center}h1{font-size:38px}}
 .note{border:1px solid var(--line);background:var(--well);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--ink2);margin:12px 0 0}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--well);border:1px solid var(--line);border-radius:14px;padding:4px;margin:20px 0 12px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--well);border:1px solid var(--line);border-radius:14px;padding:4px;margin:20px 0 12px}
 .tabs button{all:unset;cursor:pointer;text-align:center;height:44px;border-radius:10px;color:var(--ink2);font:700 17px/44px var(--tech);transition:background .2s,color .2s}
 .tabs button[aria-selected=true]{color:#06121c;background:var(--ice)}
 button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
@@ -81,7 +81,7 @@ textarea::placeholder{color:var(--ink2);opacity:1}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
 .ide{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer}
 .ide:focus-visible,textarea:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
-.ide b{display:block;font:700 18px/1.25 var(--tech);color:var(--hot);margin-bottom:4px}
+.ide:disabled{opacity:1}.ide b{display:block;font:700 18px/1.25 var(--tech);color:var(--hot);margin-bottom:4px}
 .ide q{display:block;margin-top:8px;color:var(--ink2);quotes:none}
 .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;overflow-wrap:anywhere}
 .box.read{font-size:18px;line-height:1.6;white-space:pre-line}
@@ -121,6 +121,7 @@ footer{margin-top:32px;color:var(--ink2);font-size:14px}footer h2{font:700 18px/
 <button role="tab" data-tab="p" aria-selected="true">Topik</button>
 <button role="tab" data-tab="v" aria-selected="false">Video</button>
 <button role="tab" data-tab="k" aria-selected="false">Kreator</button>
+<button role="tab" data-tab="n" aria-selected="false">Naskah</button>
 </div>
 <div class="filters">
 <input id="q" type="search" placeholder="Cari topik, judul, atau kreator" aria-label="Cari">
@@ -172,7 +173,8 @@ const R={
 p:(p,m,so)=>`<div class="item${p.tag=="peluang"?" hot":""}">${head(`<span class="name">${esc(p.name)}</span>`,p,so)}${track(p[so],m)}<div class="meta">${TAG[p.tag]||""}${esc(p.niche)}<br>${p.cr} kreator, ${p.n} video, total ${fmt(p.views)} views${p.up?`, <span class="up">▲ ${p.up} naik</span>`:""}</div>${more(p.ids)}</div>`,
 v:v=>`<div class="item">${vid(v)}</div>`,
 k:(k,m,so)=>`<div class="item">${head(`<a class="name" style="color:inherit" target="_blank" rel="noopener" href="https://www.youtube.com/channel/${encodeURIComponent(k.cid)}">${esc(k.ch)}</a>`,k,so)}${track(k[so],m)}<div class="meta">${subs(k.subs)}, ${k.ids.length} video terpantau<br>${esc([...k.ni].join(", "))}</div>${more(k.ids)}</div>`};
-const OPT={p:[["","Minimal 2 video"],["all","Semua topik"],["peluang","Peluang"],["ramai","Ramai"],["up","Ada yang naik"]],v:[["","Semua status"],["naik","Naik"],["stabil","Stabil"],["turun","Turun"],["baru","Baru tercatat"],["kecil","Channel kecil tembus"]],k:[["","Semua ukuran"],["s","Di bawah 10 rb subscriber"],["b","10 rb ke atas"]]};
+R.n=r=>`<div class="item"><div class="name">${esc(r.ide.ide[r.n].judul)}</div><div class="meta" style="margin:4px 0 8px">${esc(r.ref.niche)}, ${FORMAT[r.opsi.format].n}, ${r.opsi.bahasa=="id"?"Indonesia":"Inggris"}<br>${r.saya?"Buatan kamu":"Terbitan mesin"}, ${new Date(r.at*1000).toLocaleDateString("id-ID",{day:"numeric",month:"short"})}</div><div>“${esc(r.ide.ide[r.n].hook)}”</div><div class="meta" style="margin-top:8px">Acuan: ${esc(r.ref.judul)}</div><button class="mk" data-o="${r.saya?"s":"m"}${r.at}-${esc(r.ref.id)}">Buka tema dan naskah</button></div>`;
+const OPT={n:[["","Semua naskah"],["m","Terbitan mesin"],["s","Buatan kamu"]],p:[["","Minimal 2 video"],["all","Semua topik"],["peluang","Peluang"],["ramai","Ramai"],["up","Ada yang naik"]],v:[["","Semua status"],["naik","Naik"],["stabil","Stabil"],["turun","Turun"],["baru","Baru tercatat"],["kecil","Channel kecil tembus"]],k:[["","Semua ukuran"],["s","Di bawah 10 rb subscriber"],["b","10 rb ke atas"]]};
 const opts=()=>$("#st").innerHTML=OPT[tab].map(o=>`<option value="${o[0]}">${o[1]}</option>`).join("");
 function draw(){
 const q=$("#q").value.trim().toLowerCase(),c=$("#ni").value,s=$("#st").value,l=$("#la").value,fo=$("#fo").value,so=$("#so").value;
@@ -181,9 +183,10 @@ $("#on").textContent=on?` (${on} aktif)`:"";
 const F={
 p:r=>(!c||r.niche==c)&&(!l||r.lang==l)&&(s==""?q||r.n>1:s=="all"||(s=="up"?r.up>0:r.tag==s))&&r.ids.some(i=>fm(byId[i]))&&hit(r.name,...r.ids.map(i=>byId[i].t)),
 v:r=>(!c||r.niche==c)&&(!l||r.lang==l)&&fm(r)&&(!s||(s=="kecil"?r.subs!=null&&r.subs<1e4&&r.views>=1e4:r.status==s))&&hit(r.t,r.ch,r.topik),
+n:r=>(!c||r.ref.niche==c)&&(!l||r.opsi.bahasa==l)&&(!fo||(fo=="l")==(r.opsi.format=="pj"))&&(!s||(s=="s")==!!r.saya)&&hit(r.ide.ide[r.n].judul,r.ref.judul,r.ref.niche),
 k:r=>(!c||r.ni.has(c))&&(!l||r.la.has(l))&&r.ids.some(i=>fm(byId[i]))&&(!s||(r.subs!=null&&(s=="s")==(r.subs<1e4)))&&hit(r.ch)};
-const rows={p:D.topics,v:D.videos,k:kre}[tab].filter(F[tab]).sort((a,b)=>(b[so]||0)-(a[so]||0)),m=Math.max(1,...rows.map(r=>r[so]||0));
-$("#list").innerHTML=rows.slice(0,lim).map(r=>R[tab](r,m,so)).join("")+(rows.length>lim?`<button class="more">Tampilkan lagi (${rows.length-lim} tersisa)</button>`:"")||'<p class="empty">Tidak ada yang cocok. Coba longgarkan filternya.</p>';
+const rows=(tab=="n"?semuaNaskah().filter(F.n).sort((a,b)=>b.at-a.at):{p:D.topics,v:D.videos,k:kre}[tab].filter(F[tab]).sort((a,b)=>(b[so]||0)-(a[so]||0))),m=Math.max(1,...rows.map(r=>r[so]||0));
+$("#list").innerHTML=rows.slice(0,lim).map(r=>R[tab](r,m,so)).join("")+(rows.length>lim?`<button class="more">Tampilkan lagi (${rows.length-lim} tersisa)</button>`:"")||`<p class="empty">${tab=="n"&&!semuaNaskah().length?"Belum ada naskah. Mesin menerbitkannya tiap kali jalan, atau tekan Buat naskah di video mana pun.":"Tidak ada yang cocok. Coba longgarkan filternya."}</p>`;
 const b=$(".more");if(b)b.onclick=()=>{lim+=30;draw()}
 if(c!==niNow){niNow=c;plot()}}
 // animasi meteran hanya saat ganti tab, bukan tiap ketikan
@@ -222,7 +225,11 @@ document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{tab=b.datase
 // ---------- Studio Naskah ----------
 /*NASKAH*/
 const API=false; // server (web/api) mengubahnya jadi true; file yang dibuka langsung memakai mode salin perintah
-const dl=$("#st-d"),bd=$("#st-b");let ref=null,opsi={format:"s30",bahasa:"id",gaya:"narator",catatan:""},ideNow=null,hasil=null,jobNo=0,kode="";
+const dl=$("#st-d"),bd=$("#st-b");let ref=null,opsi={format:"s30",bahasa:"id",gaya:"narator",catatan:""},ideNow=null,hasil=null,jobNo=0,kode="",milik=[];
+try{milik=JSON.parse(localStorage.labNaskah||"[]")}catch{}
+function semuaNaskah(){return[...milik,...(D.naskah||[])]}
+function simpan(){const at=Math.floor(Date.now()/1000);milik=[{at,saya:1,ref,opsi:{...opsi},ide:ideNow,naskah:hasil,n:hasil.n},...milik].slice(0,40);try{localStorage.labNaskah=JSON.stringify(milik)}catch{}if(tab=="n")draw()}
+function bukaNaskah(k){const r=semuaNaskah().find(r=>`${r.saya?"s":"m"}${r.at}-${r.ref.id}`==k);if(!r)return;jobNo++;ref=r.ref;opsi={...r.opsi};ideNow=r.ide;hasil={...r.naskah,n:r.n};tampilHasil();dl.showModal();dl.scrollTop=0}
 try{kode=localStorage.labKode||"";Object.assign(opsi,JSON.parse(localStorage.labOpsi||"{}"),{catatan:""})}catch{}
 const mk=(v,t="Buat naskah dari video ini")=>`<button class="mk" data-v="${esc(v)}">${t}</button>`;
 function buka(id,lain){const v=byId[id];if(!v)return;ref={id:v.id,judul:v.t,niche:v.niche,topik:v.topik,detik:v.sec,views:v.views,subs:v.subs,lain:(lain||[]).filter(i=>i!=id).slice(0,4).map(i=>byId[i].t)};
@@ -232,30 +239,39 @@ function form(pesan=""){bd.innerHTML=`<div class="box"><div class="cap">Video ac
 <div class="duo"><label>Format${pil("o-f",FORMAT,opsi.format)}</label><label>Bahasa${pil("o-b",{id:"Indonesia",en:"Inggris (global)"},opsi.bahasa)}</label></div>
 <label>Gaya${pil("o-g",GAYA,opsi.gaya)}</label>
 <label>Catatan kamu, boleh kosong<textarea id="o-c" maxlength="600" placeholder="Nama channel, tokoh, produk, atau sudut yang kamu mau">${esc(opsi.catatan)}</textarea></label>
-${API?`<label id="lk"${kode?" hidden":""}>Kode akses<input id="o-k" type="password" autocomplete="off" value="${esc(kode)}"></label><p class="err" role="alert">${esc(pesan)}</p><button class="mk pri" data-a="ide">Cari 3 ide</button><button class="mk" data-a="salin">Salin perintah untuk AI lain</button>`
-:`<p class="err" role="alert">${esc(pesan)}</p><button class="mk pri" data-a="salin">Salin perintah naskah</button><p class="meta" style="margin-top:10px">Tempel di Gemini, Claude, atau ChatGPT. AI akan menawarkan 3 ide, lalu menulis naskah dan script setelah kamu memilih.</p>`}`}
+${API?`<label id="lk"${kode?" hidden":""}>Kode akses<input id="o-k" type="password" autocomplete="off" value="${esc(kode)}"></label><p class="err" role="alert">${esc(pesan)}</p><button class="mk pri" data-a="ide">Buat 3 tema</button><button class="mk" data-a="salin">Salin perintah untuk AI lain</button>`
+:`<p class="err" role="alert">${esc(pesan)}</p><button class="mk pri" data-a="salin">Salin perintah naskah</button><p class="meta" style="margin-top:10px">Tempel di Gemini, Claude, atau ChatGPT. AI akan menawarkan 3 tema, lalu menulis naskah dan script setelah kamu memilih. Naskah terbitan mesin ada di tab Naskah.</p>`}`}
 function ambil(){opsi={format:$("#o-f").value,bahasa:$("#o-b").value,gaya:$("#o-g").value,catatan:$("#o-c").value.trim()};if($("#o-k"))kode=$("#o-k").value.trim();try{localStorage.labOpsi=JSON.stringify(opsi);localStorage.labKode=kode}catch{}}
 function tunggu(t,s){bd.innerHTML=`<div class="load"></div><h3 role="status" style="margin-top:12px">${t}</h3><p class="meta">${s}</p>`;dl.scrollTop=0}
 async function minta(body){const r=await fetch("/api/naskah",{method:"POST",headers:{"content-type":"application/json","x-lab-kode":encodeURIComponent(kode)},body:JSON.stringify({ref,opsi,...body})});const j=await r.json().catch(()=>({pesan:"Server tidak menjawab dengan benar. Coba lagi."}));if(!r.ok){if(r.status==401){kode="";try{localStorage.labKode=""}catch{}}throw new Error(j.pesan||"Gagal. Coba lagi.")}return j}
 const pesanErr=e=>e instanceof TypeError?"Tidak ada koneksi ke server. Cek internetmu lalu coba lagi.":e.message;
 async function cariIde(){const no=++jobNo;tunggu("Menonton video acuan","Mesin membedah hook, alur, dan alasan video ini menang. Biasanya di bawah satu menit.");try{const j=await minta({langkah:"ide"});if(no==jobNo){ideNow=j;tampilIde()}}catch(e){if(no==jobNo)form(pesanErr(e))}}
-function tampilIde(pesan=""){const a=ideNow.analisis;bd.innerHTML=`${ideNow.menonton?"":'<p class="box">Videonya tidak bisa ditonton mesin, jadi analisis ini hanya dari judul dan angkanya.</p>'}<h3 style="margin-top:0">Kenapa video ini menang</h3><div class="box"><p><b>Hook:</b> ${esc(a.hook)}</p><p><b>Alur:</b> ${esc(a.alur)}</p><p style="margin:0"><b>Kunci:</b> ${esc(a.kunci)}</p></div><h3>Pilih satu ide</h3>${ideNow.ide.map((i,n)=>`<button class="ide" data-i="${n}"><b>${esc(i.judul)}</b>${esc(i.sudut)}<q>“${esc(i.hook)}”</q></button>`).join("")}<p class="err" role="alert">${esc(pesan)}</p><button class="mk" data-a="ide2">Cari 3 ide lain</button><button class="mk" data-a="form">Ubah pilihan</button>`;dl.scrollTop=0}
-async function tulis(n){const no=++jobNo,ide=ideNow.ide[n];tunggu("Menulis naskah dan script",opsi.format=="pj"?"Naskah panjang butuh waktu lebih lama, sampai sekitar satu menit.":"Sebentar, biasanya hanya beberapa detik.");try{const j=await minta({langkah:"naskah",ide,analisis:ideNow.analisis});if(no==jobNo){hasil=j;hasil.n=n;tampilHasil()}}catch(e){if(no==jobNo)tampilIde(pesanErr(e))}}
+function tampilIde(pesan=""){const a=ideNow.analisis;bd.innerHTML=`${ideNow.menonton?"":'<p class="box">Videonya tidak bisa ditonton mesin, jadi analisis ini hanya dari judul dan angkanya.</p>'}<h3 style="margin-top:0">Kenapa video ini menang</h3><div class="box"><p><b>Hook:</b> ${esc(a.hook)}</p><p><b>Alur:</b> ${esc(a.alur)}</p><p style="margin:0"><b>Kunci:</b> ${esc(a.kunci)}</p></div><h3>${API?"Pilih satu tema":"Tiga tema dari mesin"}</h3>${API?"":'<p class="meta">Tema yang sudah jadi naskah akan terbuka. Tema lain: ketuk untuk menyalin perintah naskahnya.</p>'}${ideNow.ide.map((i,n)=>`<button class="ide" data-i="${n}"><b>${esc(i.judul)}</b><span>${hasil&&hasil.n==n?"Sudah jadi naskah. ":""}${esc(i.sudut)}</span><q>“${esc(i.hook)}”</q></button>`).join("")}<p class="err" role="alert">${esc(pesan)}</p><button class="mk" data-a="tg-ide">Kirim 3 tema ke Telegram</button>${API?'<button class="mk" data-a="ide2">Buat 3 tema lain</button>':""}<button class="mk" data-a="form">Ubah pilihan</button>`;dl.scrollTop=0}
+async function tulis(n){const no=++jobNo,ide=ideNow.ide[n];tunggu("Menulis naskah dan script",opsi.format=="pj"?"Naskah panjang butuh waktu lebih lama, sampai sekitar satu menit.":"Sebentar, biasanya hanya beberapa detik.");try{const j=await minta({langkah:"naskah",ide,analisis:ideNow.analisis});if(no==jobNo){hasil=j;hasil.n=n;simpan();tampilHasil()}}catch(e){if(no==jobNo)tampilIde(pesanErr(e))}}
 const jam=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+const tema=()=>`3 TEMA (${ref.niche})\nAcuan: https://youtu.be/${ref.id}\n\n`+ideNow.ide.map((i,n)=>`${n+1}. ${i.judul}\n${i.sudut}\nHook: ${i.hook}`).join("\n\n");
 const T={naskah:h=>h.adegan.map(a=>a.narasi).join("\n\n"),
 script:h=>h.adegan.map((a,i)=>`ADEGAN ${i+1} (${jam(a.mulai)}-${jam(a.selesai)})\nNarasi: ${a.narasi}\nVisual: ${a.visual}${a.teks?`\nTeks layar: ${a.teks}`:""}\nPrompt video: ${a.prompt}`).join("\n\n"),
 unggah:h=>`${h.judul.join("\n")}\n\n${h.caption}\n\n${h.tagar.join(" ")}`};
-function tampilHasil(){const h=hasil;bd.innerHTML=`<p class="meta">Perkiraan durasi ${jam(h.detik)} dari target ${jam(h.target)}, ${h.adegan.length} adegan</p>
+function tampilHasil(){const h=hasil;bd.innerHTML=`<h3 style="margin:0 0 4px;font-size:22px">${esc(ideNow.ide[h.n].judul)}</h3><p>${esc(ideNow.ide[h.n].sudut)}</p><p class="meta">Perkiraan durasi ${jam(h.detik)} dari target ${jam(h.target)}, ${h.adegan.length} adegan</p>
 <h3 style="margin-top:12px">Naskah</h3><div class="box read">${esc(T.naskah(h))}</div><button class="mk pri" data-c="naskah">Salin naskah</button>
 <h3>Script per adegan</h3>${h.adegan.map((a,i)=>`<div class="box"><div class="cap">Adegan ${i+1}, ${jam(a.mulai)} sampai ${jam(a.selesai)}</div><p>${esc(a.narasi)}</p><div class="meta"><b>Visual:</b> ${esc(a.visual)}</div>${a.teks?`<div class="meta"><b>Teks layar:</b> ${esc(a.teks)}</div>`:""}<details><summary>Prompt video AI</summary><code>${esc(a.prompt)}</code><button class="mk" data-p="${i}">Salin prompt ini</button></details></div>`).join("")}<button class="mk pri" data-c="script">Salin semua script</button>
 <h3>Judul, caption, tagar</h3><div class="box">${h.judul.map(j=>`<p><b>${esc(j)}</b></p>`).join("")}<p>${esc(h.caption)}</p><p class="meta" style="margin:0">${esc(h.tagar.join(" "))}</p></div><button class="mk" data-c="unggah">Salin judul, caption, tagar</button>
 ${h.cek.length?`<h3>Cek dulu sebelum tayang</h3><div class="box"><ul style="margin:0;padding-left:20px">${h.cek.map(c=>`<li>${esc(c)}</li>`).join("")}</ul></div>`:""}
-<p class="err" role="alert"></p><button class="mk" data-a="unduh">Unduh semuanya (.txt)</button><button class="mk" data-a="ulang">Tulis ulang ide ini</button><button class="mk" data-a="balik">Pilih ide lain</button>`;dl.scrollTop=0}
+<p class="err" role="alert"></p><button class="mk" data-a="tg">Kirim ke Telegram</button><button class="mk" data-a="unduh">Unduh semuanya (.txt)</button>${API?'<button class="mk" data-a="ulang">Tulis ulang tema ini</button>':""}<button class="mk" data-a="balik">Lihat 3 tema</button>`;dl.scrollTop=0}
+// Dengan server: dikirim bot ke chat kamu. Tanpa server: membuka Telegram dengan teks yang sudah terisi.
+async function kirim(lengkap,ringkas,b){const er=bd.querySelector(".err"),l=b.textContent;er.textContent="";
+if(!API){if(ringkas.length>3000){bd.querySelector('[data-a="unduh"]')?.click();er.textContent="Naskah ini terlalu panjang untuk dibagikan sebagai teks. Filenya sudah diunduh, kirim file itu di Telegram.";return}
+window.open(`https://t.me/share/url?url=${encodeURIComponent("https://youtu.be/"+ref.id)}&text=${encodeURIComponent(ringkas)}`,"_blank","noopener");return}
+if(!kode){form("Isi kode akses dulu.");return}
+b.disabled=true;b.textContent="Mengirim";try{await minta({langkah:"telegram",teks:lengkap});b.textContent="Terkirim ke Telegram"}catch(e){er.textContent=pesanErr(e);b.textContent=l}setTimeout(()=>{b.disabled=false;b.textContent=l},2500)}
 async function salin(t,b){const l=b.textContent;let ok=true;try{await navigator.clipboard.writeText(t)}catch{const x=document.createElement("textarea");x.value=t;dl.append(x);x.select();ok=document.execCommand("copy");x.remove()}b.textContent=ok?"Tersalin":"Gagal menyalin";setTimeout(()=>b.textContent=l,1600)}
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
-if(d.v)return buka(d.v,d.l?d.l.split(","):[]);if(!dl.contains(b))return;
-if(d.i)return tulis(+d.i);if(d.c)return salin(T[d.c](hasil),b);if(d.p)return salin(hasil.adegan[+d.p].prompt,b);
-if(d.a=="tutup")return dl.close();if(d.a=="form")return form();if(d.a=="balik")return tampilIde();if(d.a=="ulang")return tulis(hasil.n);if(d.a=="ide2")return cariIde();
+if(d.o)return bukaNaskah(d.o);if(d.v)return buka(d.v,d.l?d.l.split(","):[]);if(!dl.contains(b))return;
+if(d.i){const n=+d.i;if(hasil&&hasil.n==n)return tampilHasil();if(API){if(!kode){form("Isi kode akses dulu.");return}return tulis(n)}const s=b.querySelector("span");return salin(promptNaskah(ref,opsi,ideNow.ide[n],ideNow.analisis),s)}
+if(d.a=="tg-ide")return kirim(tema(),tema(),b);if(d.a=="tg"){const j="NASKAH: "+ideNow.ide[hasil.n].judul;return kirim(`${j}\n\n${T.naskah(hasil)}\n\n\nSCRIPT\n\n${T.script(hasil)}\n\n\n${T.unggah(hasil)}${hasil.cek.length?"\n\nCEK DULU\n- "+hasil.cek.join("\n- "):""}`,`${j}\n\n${T.naskah(hasil)}\n\n${T.unggah(hasil)}`,b)}
+if(d.c)return salin(T[d.c](hasil),b);if(d.p)return salin(hasil.adegan[+d.p].prompt,b);
+if(d.a=="tutup")return dl.close();if(d.a=="form")return form();if(d.a=="balik")return tampilIde();if(d.a=="ulang")return kode?tulis(hasil.n):form("Isi kode akses dulu.");if(d.a=="ide2")return kode?cariIde():form("Isi kode akses dulu.");
 if(d.a=="salin"){ambil();return salin(promptSalin(ref,opsi),b)}
 if(d.a=="ide"){ambil();if(!kode){$("#lk").hidden=false;$("#o-k").focus();bd.querySelector(".err").textContent="Isi kode akses dulu.";return}return cariIde()}
 if(d.a=="unduh"){const u=URL.createObjectURL(new Blob([`NASKAH\n\n${T.naskah(hasil)}\n\n\nSCRIPT\n\n${T.script(hasil)}\n\n\nJUDUL, CAPTION, TAGAR\n\n${T.unggah(hasil)}\n\n\nCEK SEBELUM TAYANG\n\n${hasil.cek.map(c=>"- "+c).join("\n")||"-"}`],{type:"text/plain;charset=utf-8"}));const a=document.createElement("a");a.href=u;a.download="naskah.txt";a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}});
