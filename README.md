@@ -32,11 +32,11 @@ Setiap hari pukul 04.17 WIB, mesin ini:
 
 Jika Gemini error karena nama model berubah, tambahkan secret `GEMINI_MODEL` lalu tambahkan baris `GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}` di bagian `env` workflow.
 
-## Radar Konten YouTube (`radar/`)
+## PAPIBAKUL YouTube Lab (`radar/`)
 
 Mencari Shorts dan video panjang di 18 niche (Indonesia dan global), mencatat views dua kali sehari, lalu
 menandai topik dan video yang sedang naik. Ringkasan dan dashboard HTML dikirim ke Telegram.
 
 - **Ubah niche atau kata kunci:** edit `radar/config.json`. Tiap kata kunci memakai 1 pencarian setiap hari; jatah YouTube 100 per hari untuk satu project Google Cloud, dipakai bersama mesin lain.
-- **Cek topik bebas:** tab Actions > Radar Konten YouTube > Run workflow, isi kolom topik (2 pencarian per topik).
+- **Cek topik bebas:** tab Actions > PAPIBAKUL YouTube Lab > Run workflow, isi kolom topik (2 pencarian per topik).
 - **Data:** cabang `radar-data`, selalu 1 commit. Video lebih tua dari 28 hari dihapus otomatis.

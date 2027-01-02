@@ -1,5 +1,5 @@
 """
-Radar Konten YouTube
+PAPIBAKUL YouTube Lab
 Mencari Shorts dan video panjang di banyak niche, mencatat views-nya setiap kali jalan,
 lalu menghitung topik dan video mana yang SEDANG naik. Hasilnya satu file dashboard HTML.
 
@@ -332,7 +332,7 @@ def notify(vids, tops):
     else:
         hot = one_per_niche([t for t in tops if t["tag"] == "peluang"], n)
         win = one_per_niche(sorted((r for r in vids if small_win(r)), key=lambda r: -r["x"]), n)
-    lines = [f"RADAR KONTEN YOUTUBE {NOW.astimezone(WIB):%d-%m-%Y %H:%M} WIB", f"{len(vids)} video, {len(tops)} topik", "", "TOPIK PELUANG"]
+    lines = [f"PAPIBAKUL YOUTUBE LAB {NOW.astimezone(WIB):%d-%m-%Y %H:%M} WIB", f"{len(vids)} video, {len(tops)} topik", "", "TOPIK PELUANG"]
     lines += [f"{i}. {t['name']} ({t['niche']})\n   {wf.fmt(t['vph'])} views/jam | {t['cr']} kreator | https://youtu.be/{t['ids'][0]}"
               for i, t in enumerate(hot, 1)] or ["Belum ada yang memenuhi syarat."]
     lines += ["", "CHANNEL KECIL YANG TEMBUS"]
@@ -342,7 +342,7 @@ def notify(vids, tops):
     with open(OUT, "rb") as f:
         requests.post(f"https://api.telegram.org/bot{wf.TG_TOKEN}/sendDocument",
                       data={"chat_id": wf.TG_CHAT, "caption": "Dashboard lengkap. Buka dengan Chrome."},
-                      files={"document": ("radar-konten.html", f, "text/html")}, timeout=60).raise_for_status()
+                      files={"document": ("papibakul-youtube-lab.html", f, "text/html")}, timeout=60).raise_for_status()
 
 
 def main():
