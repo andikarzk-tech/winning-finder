@@ -310,10 +310,10 @@ GAYA = {"Affiliate & Belanja": "jualan", "Kuliner": "tutorial", "Komedi": "dialo
 
 
 def write_scripts(db, vids):
-    """Pilih video channel kecil yang tembus, lalu terbitkan tema + naskah untuk tiap video.
+    """Pilih video channel kecil yang tembus, lalu terbitkan 3 tema + 3 naskah untuk tiap video.
     Niche bergiliran: yang paling lama tidak dapat naskah didahulukan."""
     c, old = CFG["naskah_otomatis"], db.setdefault("naskah", [])
-    db["naskah"] = old = [n for n in old if n["at"] > NOW.timestamp() - CFG["keep_days"] * 86400][:60]
+    db["naskah"] = old = [n for n in old if isinstance(n["naskah"], list) and n["at"] > NOW.timestamp() - CFG["keep_days"] * 86400][:40]
     if not c["jumlah"] or not wf.GEMINI_KEY or os.environ.get("RADAR_TOPIK", "").strip():
         return []
     used, last = {n["ref"]["id"] for n in old}, {}
@@ -328,7 +328,7 @@ def write_scripts(db, vids):
     if not jobs:
         return []
     try:
-        p = subprocess.run(["node", os.path.join(HERE, "naskah_otomatis.mjs")], input=json.dumps(jobs), capture_output=True, text=True, timeout=600)
+        p = subprocess.run(["node", os.path.join(HERE, "naskah_otomatis.mjs")], input=json.dumps(jobs), capture_output=True, text=True, timeout=1200)
         if p.stderr:
             print(wf.scrub(p.stderr[-600:]).strip())
         new = json.loads(p.stdout)
@@ -342,9 +342,10 @@ def write_scripts(db, vids):
 
 
 def script_text(n):
-    h, jam = n["naskah"], lambda s: f"{s // 60}:{s % 60:02d}"
+    i0 = next(i for i, x in enumerate(n["naskah"]) if x)
+    h, jam = n["naskah"][i0], lambda s: f"{s // 60}:{s % 60:02d}"
     return "\n\n".join(
-        [f"NASKAH: {n['ide']['ide'][n['n']]['judul']}\n{n['ref']['niche']} | {jam(h['detik'])} | acuan https://youtu.be/{n['ref']['id']}"]
+        [f"NASKAH: {n['ide']['ide'][i0]['judul']}\n{n['ref']['niche']} | {jam(h['detik'])} | acuan https://youtu.be/{n['ref']['id']}"]
         + [a["narasi"] for a in h["adegan"]] + ["SCRIPT"]
         + [f"{i}. {jam(a['mulai'])}-{jam(a['selesai'])}\nVisual: {a['visual']}\nTeks: {a['teks'] or '-'}\nPrompt: {a['prompt']}" for i, a in enumerate(h["adegan"], 1)]
         + [h["caption"] + "\n" + " ".join(h["tagar"])] + (["CEK DULU:\n- " + "\n- ".join(h["cek"])] if h["cek"] else []))

@@ -1,0 +1,29 @@
+name: Uji naskah otomatis
+on:
+  push:
+    branches: [radar-affiliate]
+permissions:
+  contents: write
+jobs:
+  uji:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install requests
+      - run: |
+          git fetch -q --depth 1 origin radar-data && git show FETCH_HEAD:data.json > radar/data.json
+          cd radar && python -c "
+          import radar as r
+          r.CFG['naskah_otomatis']['jumlah']=12
+          db=r.load(); v,t=r.build(db); n=r.write_scripts(db,v); print('terbit',len(n)); r.save(db); r.render(db,v,t)"
+        env:
+          YT_API_KEY: x
+          TELEGRAM_BOT_TOKEN: x
+          TELEGRAM_CHAT_ID: x
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - run: |
+          mkdir /tmp/d && cp radar/data.json radar/radar.html /tmp/d/ && cd /tmp/d && git init -q -b radar-data && git add .
+          git -c user.name=winning-bot -c user.email=winning-bot@users.noreply.github.com commit -qm "Radar: naskah per video"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" radar-data

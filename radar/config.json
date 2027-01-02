@@ -19,7 +19,7 @@
     "Psychology & Motivation": {"bahasa": "en", "min_views": 20000, "kata": ["psychology facts", "stoic motivation"]},
     "Satisfying & DIY": {"bahasa": "en", "min_views": 50000, "kata": ["satisfying process", "diy life hacks"]}
   },
-  "naskah_otomatis": {"jumlah": 3, "niche": [], "telegram": false},
+  "naskah_otomatis": {"jumlah": 6, "niche": [], "telegram": false},
   "topik_bebas_min_views": 1000,
   "shorts_within_days": 10,
   "long_within_days": 21,
