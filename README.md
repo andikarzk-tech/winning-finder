@@ -40,3 +40,11 @@ menandai topik dan video yang sedang naik. Ringkasan dan dashboard HTML dikirim 
 - **Ubah niche atau kata kunci:** edit `radar/config.json`. Tiap kata kunci memakai 1 pencarian setiap hari; jatah YouTube 100 per hari untuk satu project Google Cloud, dipakai bersama mesin lain.
 - **Cek topik bebas:** tab Actions > PAPIBAKUL YouTube Lab > Run workflow, isi kolom topik (2 pencarian per topik).
 - **Data:** cabang `radar-data`, selalu 1 commit. Video lebih tua dari 28 hari dihapus otomatis.
+
+### Studio Naskah (`web/`)
+
+Tombol "Buat naskah" di tiap video: Gemini menonton video acuan, menawarkan 3 ide baru, lalu menulis naskah dan script per adegan.
+
+- **Tanpa server** (file HTML dibuka langsung): tombolnya menyalin perintah lengkap untuk ditempel ke Gemini, Claude, atau ChatGPT.
+- **Dengan server** (Vercel, root directory `web`): hasilnya langsung muncul di halaman. Isi dua environment variable: `GEMINI_API_KEY` dan `LAB_KODE` (kode akses). Opsional: `GEMINI_MODEL`, daftar model dipisah koma.
+- Semua perintah AI ada di `web/lib/naskah.js`.
