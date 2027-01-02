@@ -1,0 +1,15 @@
+name: Uji naskah
+on:
+  push:
+    branches: [radar-affiliate]
+jobs:
+  uji:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node uji/uji.mjs
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          V1: "2NVv_-baiCA"
+          V2: "W6EDQDNnmfQ"
+          V3: "pv-1cBVBb4k"

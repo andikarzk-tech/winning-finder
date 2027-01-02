@@ -13,8 +13,6 @@ on:
         description: "Bahasa untuk topik bebas"
         type: choice
         options: [id, en]
-  push:
-    branches: [radar-affiliate]   # uji coba, tanpa kirim Telegram
 
 permissions:
   contents: write
@@ -44,7 +42,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          RADAR_TELEGRAM: ${{ github.event_name == 'push' && '0' || '1' }}
+          RADAR_TELEGRAM: '1'
           RADAR_TOPIK: ${{ inputs.topik }}
           RADAR_BAHASA: ${{ inputs.bahasa }}
         run: python radar/radar.py
