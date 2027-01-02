@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Radar Affiliate YouTube</title>
+<title>Radar Konten YouTube</title>
 <style>
 :root{--page:#f9f9f9;--card:#fff;--ink:#191919;--ink2:#666;--line:#e7e7e7;--bar:#257de0;--up:#006c10;--down:#dc3c3d;--chip:#efefef}
 @media(prefers-color-scheme:dark){:root{--page:#0b0b0b;--card:#191919;--ink:#efefef;--ink2:#9c9c9c;--line:#303030;--bar:#338ced;--up:#53c556;--down:#eb6263;--chip:#262626}}
@@ -22,6 +22,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,su
 .filters input{grid-column:1/-1}
 input,select{width:100%;min-width:0;height:44px;padding:0 12px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px}
 @media(min-width:620px){.filters{grid-template-columns:2fr 1fr 1fr}.filters input{grid-column:auto}}
+.extra{margin:0 0 10px}.extra .filters{margin:0}
 .item{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;padding:12px 14px}
 .top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
 .name{font-weight:650;overflow-wrap:anywhere}
@@ -44,27 +45,33 @@ footer{margin-top:28px;color:var(--ink2);font-size:14px}footer h2{font-size:16px
 </head>
 <body>
 <main>
-<h1>Radar Affiliate YouTube</h1>
+<h1>Radar Konten YouTube</h1>
 <p class="sub" id="sub"></p>
 <p class="note" id="note" hidden></p>
 <div class="tabs" role="tablist">
-<button role="tab" data-tab="p" aria-selected="true">Produk</button>
+<button role="tab" data-tab="p" aria-selected="true">Topik</button>
 <button role="tab" data-tab="v" aria-selected="false">Video</button>
 <button role="tab" data-tab="k" aria-selected="false">Kreator</button>
 </div>
 <div class="filters">
-<input id="q" type="search" placeholder="Cari produk, judul, atau kreator" aria-label="Cari">
-<select id="cat" aria-label="Kategori"></select>
-<select id="st" aria-label="Status"></select>
+<input id="q" type="search" placeholder="Cari topik, judul, atau kreator" aria-label="Cari">
+<select id="ni" aria-label="Niche"></select>
+<select id="so" aria-label="Urutkan"><option value="vph">Tercepat</option><option value="x">Outlier tertinggi</option><option value="views">Views terbanyak</option></select>
 </div>
+<details class="extra"><summary>Filter lain<span id="on"></span></summary><div class="filters">
+<select id="st" aria-label="Status"></select>
+<select id="la" aria-label="Bahasa"><option value="">Semua bahasa</option><option value="id">Indonesia</option><option value="en">Global (Inggris)</option></select>
+<select id="fo" aria-label="Format"><option value="">Semua format</option><option value="s">Shorts (sampai 3 menit)</option><option value="l">Video panjang</option></select>
+</div></details>
 <div id="list"></div>
 <footer>
 <h2>Cara membaca</h2>
-<p><b>Views/jam</b> adalah kecepatan terbaru, dihitung dari selisih dua pencatatan. Video yang baru sekali tercatat memakai rata-rata sejak tayang.</p>
-<p><b>Peluang</b>: views/jam di atas rata-rata tengah, ada minimal 2 video, kreatornya paling banyak 4, dan minimal satu channel di bawah 10 ribu subscriber sudah menembus 10 ribu views.</p>
-<p><b>Ramai</b>: sudah digarap 6 kreator atau lebih.</p>
+<p><b>Views/jam</b>: kecepatan terbaru, dihitung dari selisih dua pencatatan. Video yang baru sekali tercatat memakai rata-rata sejak tayang.</p>
+<p><b>Outlier</b>: views dibagi jumlah subscriber. 50x berarti videonya ditonton 50 kali lipat ukuran channel-nya, jadi idenya yang menang, bukan nama channel-nya. Channel di bawah 1.000 subscriber dihitung 1.000.</p>
+<p><b>Peluang</b>: topiknya di paruh atas niche-nya, punya minimal 2 video di atas 3 ribu views, kreatornya paling banyak 4, dan ada channel di bawah 10 ribu subscriber yang menembus 10 ribu views.</p>
+<p><b>Ramai</b>: sudah digarap 6 kreator atau lebih di data radar ini.</p>
 <p><b>Naik / turun</b>: kecepatan terbaru dibanding rata-rata sebelumnya (naik 20% ke atas, turun 40% ke atas).</p>
-<p>Radar ini mengukur perhatian penonton, bukan penjualan. YouTube tidak membuka data transaksi. Nama produk dibaca AI dari judul dan deskripsi, jadi bisa keliru.</p>
+<p>Radar hanya melihat sebagian YouTube, sesuai kata kunci tiap niche. Nama topik dibaca AI dari judul dan deskripsi, jadi bisa keliru.</p>
 </footer>
 </main>
 <script>
@@ -77,28 +84,37 @@ const byId=Object.fromEntries(D.videos.map(v=>[v.id,v]));
 const ST={naik:'<span class="up">▲ naik</span>',turun:'<span class="down">▼ turun</span>',stabil:"stabil",baru:"baru tercatat"};
 const TAG={peluang:'<span class="tag">Peluang</span>',ramai:'<span class="tag">Ramai</span>'};
 const subs=s=>s==null?"subscriber disembunyikan":fmt(s)+" subscriber";
-const kre=Object.values(D.videos.reduce((a,v)=>{const k=a[v.cid]??={cid:v.cid,ch:v.ch,subs:v.subs,vph:0,views:0,ids:[],cats:new Set};k.vph+=v.vph;k.views+=v.views;k.ids.push(v.id);k.cats.add(v.cat);return a},{})).sort((a,b)=>b.vph-a.vph);
+const X=x=>x>=1?`, outlier ${f1(x,x<10?1:0)}x`:"";
+const dur=s=>s<=180?s+" detik":Math.round(s/60)+" menit";
+const isS=v=>v.sec<=180;
+const kre=Object.values(D.videos.reduce((a,v)=>{const k=a[v.cid]??={cid:v.cid,ch:v.ch,subs:v.subs,vph:0,views:0,x:0,ids:[],ni:new Set,la:new Set};k.vph+=v.vph;k.views+=v.views;k.x=Math.max(k.x,v.x||0);k.ids.push(v.id);k.ni.add(v.niche);k.la.add(v.lang);return a},{}));
 let tab="p",lim=30;
-$("#sub").textContent=`${D.videos.length} video, ${D.products.length} produk, ${kre.length} kreator. Diperbarui ${new Date(D.at*1000).toLocaleString("id-ID",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",timeZone:"Asia/Jakarta"})} WIB`;
-if(D.snaps<2){$("#note").hidden=false;$("#note").textContent="Ini pencatatan pertama. Tanda naik atau turun baru muncul setelah pencatatan kedua."}
-$("#cat").innerHTML='<option value="">Semua kategori</option>'+[...new Set(D.videos.map(v=>v.cat))].sort().map(c=>`<option>${esc(c)}</option>`).join("");
-const vid=v=>`<a class="v" href="https://www.youtube.com/shorts/${encodeURIComponent(v.id)}" target="_blank" rel="noopener"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/hqdefault.jpg"><div><b>${esc(v.t)}</b><span class="meta">${esc(v.ch)}, ${subs(v.subs)}<br>${fmt(v.vph)} views/jam, total ${fmt(v.views)}, ${ST[v.status]}<br>${age(v.pub)}, ${v.sec} detik${v.m.length?", "+esc(v.m.join(" + ")):""}</span></div></a>`;
+$("#sub").textContent=`${f1(D.videos.length,0)} video, ${f1(D.topics.length,0)} topik, ${f1(kre.length,0)} kreator. Diperbarui ${new Date(D.at*1000).toLocaleString("id-ID",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",timeZone:"Asia/Jakarta"})} WIB`;
+if(D.videos.every(v=>v.status=="baru")){$("#note").hidden=false;$("#note").textContent="Ini pencatatan awal. Tanda naik atau turun baru muncul setelah pencatatan berikutnya, minimal 3 jam kemudian."}
+$("#ni").innerHTML='<option value="">Semua niche</option>'+[...new Set(D.videos.map(v=>v.niche))].sort().map(c=>`<option>${esc(c)}</option>`).join("");
+const vid=v=>`<a class="v" href="https://www.youtube.com/${isS(v)?"shorts/":"watch?v="}${encodeURIComponent(v.id)}" target="_blank" rel="noopener"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/hqdefault.jpg"><div><b>${esc(v.t)}</b><span class="meta">${esc(v.ch)}, ${subs(v.subs)}<br>${fmt(v.vph)} views/jam${X(v.x)}<br>Total ${fmt(v.views)} views, ${ST[v.status]}<br>${age(v.pub)}, ${dur(v.sec)}${v.pola&&v.pola!="lainnya"?", pola: "+esc(v.pola):""}</span></div></a>`;
 const track=(n,m)=>`<div class="track"><i style="width:${Math.max(.5,n/m*100)}%"></i></div>`;
+const head=(n,r,so)=>`<div class="top">${n}<span class="num">${so=="x"?f1(r.x,r.x<10?1:0)+"x <small>outlier</small>":fmt(r[so])+` <small>${so=="vph"?"views/jam":"views"}</small>`}</span></div>`;
+const more=ids=>`<details><summary>Lihat video teratas</summary>${ids.slice(0,5).map(i=>vid(byId[i])).join("")}</details>`;
 const R={
-p:(p,m)=>`<div class="item"><div class="top"><span class="name">${esc(p.name)}</span><span class="num">${fmt(p.vph)} <small>views/jam</small></span></div>${track(p.vph,m)}<div class="meta">${TAG[p.tag]||""}${esc(p.cat)}, ${p.cr} kreator, ${p.n} video, total ${fmt(p.views)} views${p.up?`, <span class="up">▲ ${p.up} video naik</span>`:""}</div><details><summary>Lihat video teratas</summary>${p.ids.map(i=>vid(byId[i])).join("")}</details></div>`,
+p:(p,m,so)=>`<div class="item">${head(`<span class="name">${esc(p.name)}</span>`,p,so)}${track(p[so],m)}<div class="meta">${TAG[p.tag]||""}${esc(p.niche)}<br>${p.cr} kreator, ${p.n} video, total ${fmt(p.views)} views${p.up?`, <span class="up">▲ ${p.up} naik</span>`:""}</div>${more(p.ids)}</div>`,
 v:v=>`<div class="item">${vid(v)}</div>`,
-k:(k,m)=>`<div class="item"><div class="top"><a class="name" style="color:inherit" target="_blank" rel="noopener" href="https://www.youtube.com/channel/${encodeURIComponent(k.cid)}">${esc(k.ch)}</a><span class="num">${fmt(k.vph)} <small>views/jam</small></span></div>${track(k.vph,m)}<div class="meta">${subs(k.subs)}, ${k.ids.length} video affiliate, ${esc([...k.cats].join(", "))}</div><details><summary>Lihat video teratas</summary>${k.ids.slice(0,5).map(i=>vid(byId[i])).join("")}</details></div>`};
-const OPT={p:[["","Semua produk"],["peluang","Peluang"],["ramai","Ramai"],["up","Ada yang naik"]],v:[["","Semua status"],["naik","Naik"],["stabil","Stabil"],["turun","Turun"],["baru","Baru tercatat"]],k:[["","Semua ukuran"],["s","Di bawah 10 rb subscriber"],["b","10 rb ke atas"]]};
-function opts(){$("#st").innerHTML=OPT[tab].map(o=>`<option value="${o[0]}">${o[1]}</option>`).join("")}
+k:(k,m,so)=>`<div class="item">${head(`<a class="name" style="color:inherit" target="_blank" rel="noopener" href="https://www.youtube.com/channel/${encodeURIComponent(k.cid)}">${esc(k.ch)}</a>`,k,so)}${track(k[so],m)}<div class="meta">${subs(k.subs)}, ${k.ids.length} video terpantau<br>${esc([...k.ni].join(", "))}</div>${more(k.ids)}</div>`};
+const OPT={p:[["","Semua topik"],["peluang","Peluang"],["ramai","Ramai"],["up","Ada yang naik"]],v:[["","Semua status"],["naik","Naik"],["stabil","Stabil"],["turun","Turun"],["baru","Baru tercatat"],["kecil","Channel kecil tembus"]],k:[["","Semua ukuran"],["s","Di bawah 10 rb subscriber"],["b","10 rb ke atas"]]};
+const opts=()=>$("#st").innerHTML=OPT[tab].map(o=>`<option value="${o[0]}">${o[1]}</option>`).join("");
 function draw(){
-const q=$("#q").value.trim().toLowerCase(),c=$("#cat").value,s=$("#st").value,hit=(...a)=>!q||a.join(" ").toLowerCase().includes(q);
-const all={p:D.products,v:D.videos,k:kre}[tab];
-const rows=all.filter(r=>tab=="p"?(!c||r.cat==c)&&(!s||(s=="up"?r.up>0:r.tag==s))&&hit(r.name,...r.ids.map(i=>byId[i].t)):tab=="v"?(!c||r.cat==c)&&(!s||r.status==s)&&hit(r.t,r.ch,r.prod):(!c||r.cats.has(c))&&(!s||(r.subs!=null&&(s=="s")==(r.subs<1e4)))&&hit(r.ch));
-const m=Math.max(1,...rows.map(r=>r.vph));
-$("#list").innerHTML=rows.slice(0,lim).map(r=>R[tab](r,m)).join("")+(rows.length>lim?`<button class="more">Tampilkan lagi (${rows.length-lim} tersisa)</button>`:"")||'<p class="empty">Tidak ada yang cocok. Coba longgarkan filternya.</p>';
+const q=$("#q").value.trim().toLowerCase(),c=$("#ni").value,s=$("#st").value,l=$("#la").value,fo=$("#fo").value,so=$("#so").value;
+const hit=(...a)=>!q||a.join(" ").toLowerCase().includes(q),fm=v=>!fo||(fo=="s")==isS(v),on=[s,l,fo].filter(Boolean).length;
+$("#on").textContent=on?` (${on} aktif)`:"";
+const F={
+p:r=>(!c||r.niche==c)&&(!l||r.lang==l)&&(!s||(s=="up"?r.up>0:r.tag==s))&&r.ids.some(i=>fm(byId[i]))&&hit(r.name,...r.ids.map(i=>byId[i].t)),
+v:r=>(!c||r.niche==c)&&(!l||r.lang==l)&&fm(r)&&(!s||(s=="kecil"?r.subs!=null&&r.subs<1e4&&r.views>=1e4:r.status==s))&&hit(r.t,r.ch,r.topik),
+k:r=>(!c||r.ni.has(c))&&(!l||r.la.has(l))&&r.ids.some(i=>fm(byId[i]))&&(!s||(r.subs!=null&&(s=="s")==(r.subs<1e4)))&&hit(r.ch)};
+const rows={p:D.topics,v:D.videos,k:kre}[tab].filter(F[tab]).sort((a,b)=>(b[so]||0)-(a[so]||0)),m=Math.max(1,...rows.map(r=>r[so]||0));
+$("#list").innerHTML=rows.slice(0,lim).map(r=>R[tab](r,m,so)).join("")+(rows.length>lim?`<button class="more">Tampilkan lagi (${rows.length-lim} tersisa)</button>`:"")||'<p class="empty">Tidak ada yang cocok. Coba longgarkan filternya.</p>';
 const b=$(".more");if(b)b.onclick=()=>{lim+=30;draw()}}
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;lim=30;document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x==b));opts();draw()});
-["#q","#cat","#st"].forEach(s=>$(s).addEventListener("input",()=>{lim=30;draw()}));
+["#q","#ni","#so","#st","#la","#fo"].forEach(s=>$(s).addEventListener("input",()=>{lim=30;draw()}));
 opts();draw();
 </script>
 </body>

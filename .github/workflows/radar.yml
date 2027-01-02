@@ -1,10 +1,18 @@
-name: Radar Affiliate YouTube
+name: Radar Konten YouTube
 
 on:
   schedule:
     - cron: "41 22 * * *"   # 05:41 WIB
     - cron: "41 10 * * *"   # 17:41 WIB
   workflow_dispatch:
+    inputs:
+      topik:
+        description: "Topik bebas, pisahkan dengan koma (maks 5). Kosongkan untuk run biasa."
+        default: ""
+      bahasa:
+        description: "Bahasa untuk topik bebas"
+        type: choice
+        options: [id, en]
   push:
     branches: [radar-affiliate]   # uji coba, tanpa kirim Telegram
 
@@ -18,13 +26,18 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install requests
+      - name: Ambil data sebelumnya
+        run: |
+          if git fetch -q --depth 1 origin radar-data; then
+            git show FETCH_HEAD:data.json > radar/data.json
+          fi
       - name: Jalankan radar
         env:
           YT_API_KEY: ${{ secrets.YT_API_KEY }}
@@ -32,12 +45,14 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           RADAR_TELEGRAM: ${{ github.event_name == 'push' && '0' || '1' }}
+          RADAR_TOPIK: ${{ inputs.topik }}
+          RADAR_BAHASA: ${{ inputs.bahasa }}
         run: python radar/radar.py
+      # Data disimpan di cabang radar-data yang selalu berisi 1 commit saja:
+      # repo tidak membengkak dan angka lama tidak menumpuk di riwayat.
       - name: Simpan data
         run: |
-          git config user.name "winning-bot"
-          git config user.email "winning-bot@users.noreply.github.com"
-          git add radar/data.json radar/radar.html
-          git diff --cached --quiet || git commit -m "Radar $(date -u +%FT%H:%M)"
-          git pull --rebase
-          git push
+          mkdir /tmp/d && cp radar/data.json radar/radar.html /tmp/d/ && cd /tmp/d
+          git init -q -b radar-data && git add . 
+          git -c user.name=winning-bot -c user.email=winning-bot@users.noreply.github.com commit -qm "Radar $(date -u +%FT%H:%M)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" radar-data
