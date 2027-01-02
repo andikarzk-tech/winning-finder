@@ -47,4 +47,6 @@ Tombol "Buat naskah" di tiap video: Gemini menonton video acuan, menawarkan 3 id
 
 - **Tanpa server** (file HTML dibuka langsung): tombolnya menyalin perintah lengkap untuk ditempel ke Gemini, Claude, atau ChatGPT.
 - **Dengan server** (Vercel, root directory `web`): hasilnya langsung muncul di halaman. Isi dua environment variable: `GEMINI_API_KEY` dan `LAB_KODE` (kode akses). Opsional: `GEMINI_MODEL`, daftar model dipisah koma.
+- **Terbitan otomatis:** tiap run, mesin menulis 3 naskah dari video channel kecil yang tembus (niche bergiliran) dan menampilkannya di tab Naskah. Atur di `radar/config.json` bagian `naskah_otomatis`: `jumlah`, `niche` (kosong = semua), dan `telegram` (`true` = ikut dikirim ke Telegram, bawaannya `false`).
+- **Tombol Kirim ke Telegram** di server butuh `TELEGRAM_BOT_TOKEN` dan `TELEGRAM_CHAT_ID`. Tanpa server, tombolnya membuka aplikasi Telegram dengan teks yang sudah terisi.
 - Semua perintah AI ada di `web/lib/naskah.js`.
